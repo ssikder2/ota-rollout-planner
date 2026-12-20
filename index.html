@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wavefront Rollout · staged firmware update simulator</title>
+  <meta name="description" content="A browser simulator for rolling out a firmware update to a fleet of devices in staged waves, with automatic halt and rollback.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1>Wavefront Rollout</h1>
+      <p class="tagline">Roll firmware 4.2.0 out to 240 made-up security devices in staged waves. Watch every device move through its update steps, and watch the rollout stop itself when a wave goes badly.</p>
+      <p class="inspired">Inspired by problems in over-the-air updates for large fleets of connected devices. All data is fictional.</p>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <div class="column">
+      <section class="panel" aria-labelledby="plan-title">
+        <h2 id="plan-title">Rollout plan</h2>
+        <label for="waves-input">Waves (cumulative % of online devices)</label>
+        <input id="waves-input" type="text" value="2, 10, 50, 100" autocomplete="off">
+        <p id="waves-error" class="error" role="alert"></p>
+
+        <label for="offline-policy">Offline devices</label>
+        <select id="offline-policy">
+          <option value="hold">Hold back for a catch-up wave</option>
+          <option value="skip">Skip them this time</option>
+        </select>
+
+        <label for="threshold">Halt if a wave's failure rate is over <output id="threshold-value">10%</output></label>
+        <input id="threshold" type="range" min="0" max="50" step="1" value="10">
+
+        <label for="retries">Retries per device</label>
+        <input id="retries" type="number" min="0" max="5" value="1">
+
+        <label class="checkbox"><input id="intercom-bug" type="checkbox" checked> New build has the Intercom IC-3 bug</label>
+
+        <label for="speed">Speed</label>
+        <select id="speed">
+          <option value="450">Slow</option>
+          <option value="200" selected>Normal</option>
+          <option value="60">Fast</option>
+        </select>
+
+        <div class="buttons">
+          <button id="start-btn" class="primary" type="button">Start rollout</button>
+          <button id="step-btn" type="button">Step</button>
+          <button id="reset-btn" type="button">Reset</button>
+        </div>
+
+        <div id="halt-box" class="halt-box" hidden>
+          <p><strong>Rollout paused automatically.</strong> Roll the failed devices back to their previous firmware, then resume or reset with a different plan.</p>
+          <div class="buttons">
+            <button id="rollback-btn" type="button">Roll back failed devices</button>
+            <button id="resume-btn" type="button">Resume anyway</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="waves-title">
+        <h2 id="waves-title">Waves</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Target</th><th>Devices</th><th>Healthy</th><th>Failed</th><th>Fail rate</th><th>Status</th></tr>
+            </thead>
+            <tbody id="wave-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="column">
+      <section class="panel" aria-labelledby="fleet-title">
+        <h2 id="fleet-title">Fleet</h2>
+        <p id="status-line" class="status-line" aria-live="polite"></p>
+        <div id="stats" class="stats"></div>
+        <div id="grid" class="grid"></div>
+        <p id="device-detail" class="device-detail"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="log-title">
+        <h2 id="log-title">Event log</h2>
+        <ol id="log" class="log"></ol>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <a href="https://github.com/ssikder2/ota-rollout-planner">Built by Shams Sikder with Claude Code</a>
+  </footer>
+
+  <!-- Plain scripts, loaded in dependency order (works from file:// too). -->
+  <script src="js/fleet.js"></script>
+  <script src="js/waves.js"></script>
+  <script src="js/device.js"></script>
+  <script src="js/rollout.js"></script>
+  <script src="js/view.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
